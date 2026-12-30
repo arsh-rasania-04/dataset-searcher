@@ -10,7 +10,7 @@ using namespace std;
 
 int main() {
     ifstream file("data/Reviews.csv");
-    if (!file.is_open()) return 1;
+    if (!file.is_open()) { cerr << "Missing data/Reviews.csv\n"; return 1; }
 
     Indexer indexer;
     Tokenizer::getNextReviewText(file); 
@@ -23,7 +23,7 @@ int main() {
 
     while (true) {
         string raw = Tokenizer::getNextReviewText(file);
-        if (raw.empty()) break; 
+        if (raw.empty()) { if (!file) break; continue; } 
         if (docId <= 10000) documentStore[docId] = raw; 
         
         indexer.addDocument(docId, Tokenizer::cleanAndTokenize(raw));
@@ -40,7 +40,7 @@ int main() {
     string query;
     while (true) {
         cout << "\nEnter search query (or type 'exit' to quit): ";
-        getline(cin, query);
+        if (!getline(cin, query)) break;
 
         if (query == "exit") {
             cout << "Shutting down engine...\n";
@@ -50,7 +50,7 @@ int main() {
         if (query.empty()) continue;
 
         auto searchStart = chrono::high_resolution_clock::now();
-        auto results = ranker.search(query, 5); // Increased to top 5 results
+        auto results = ranker.search(query, 5);
         auto searchEnd = chrono::high_resolution_clock::now();
         chrono::duration<double, milli> searchTime = searchEnd - searchStart;
 

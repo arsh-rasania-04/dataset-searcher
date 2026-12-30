@@ -1,12 +1,9 @@
-.PHONY: run build
-
-CXX = clang++
-CXXFLAGS = -std=c++17 -I include
-SRC = src/*.cpp
-OUT = build/engine
-
+.PHONY: run build benchmark
+CXXFLAGS = -std=c++17 -O3 -Iinclude
 run: build
-	./$(OUT)
-
+	./build/engine
 build:
-	$(CXX) $(CXXFLAGS) $(SRC) -o $(OUT)
+	mkdir -p build
+	$(CXX) $(CXXFLAGS) src/*.cpp -o build/engine
+benchmark: build
+	python3 benchmark.py

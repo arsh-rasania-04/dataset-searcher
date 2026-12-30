@@ -19,7 +19,7 @@ vector<pair<int32_t, double>> Ranker::search(const string& query, int topN) {
     double b = 0.75;
 
     for (const string& token : queryTokens) {
-        auto postingList = indexer.getPostingList(token);
+        const auto& postingList = indexer.getPostingList(token);
         if (postingList.empty()) continue;
 
         double idf = log(((totalDocs - postingList.size() + 0.5) / (postingList.size() + 0.5)) + 1.0);
@@ -38,12 +38,14 @@ vector<pair<int32_t, double>> Ranker::search(const string& query, int topN) {
 
     vector<pair<int32_t, double>> results(docScores.begin(), docScores.end());
     
-    sort(results.begin(), results.end(), 
+    if (topN <= 0) return {};
+    const auto count = min(results.size(), static_cast<size_t>(topN));
+    partial_sort(results.begin(), results.begin() + count, results.end(), 
         [](const pair<int32_t, double>& a, const pair<int32_t, double>& b) {
-            return a.second > b.second;
+            return a.second == b.second ? a.first < b.first : a.second > b.second;
         });
 
-    if (results.size() > topN) results.resize(topN);
+    results.resize(count);
 
     return results;
 }

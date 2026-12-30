@@ -51,7 +51,7 @@ vector<string> Tokenizer::cleanAndTokenize(const string& rawText) {
     string cleanedText = "";
     bool insideHtmlTag = false;
 
-    for (char c : rawText) {
+    for (unsigned char c : rawText) {
         if (c == '<') { insideHtmlTag = true; continue; }
         if (c == '>') { insideHtmlTag = false; continue; }
         if (insideHtmlTag) continue;
